@@ -142,3 +142,7 @@ At the start of a substantive session:
 5. inspect current `main` and any existing PR/branch for the task before creating duplicate work.
 
 When wording conflicts, preserve the accepted local Crew Blueprint visible/structural split from `AGENTS.md` and use the newest applicable top-level authority rule for cross-repository tracking. Repository evidence outranks stale copied instructions.
+
+---
+
+_Freshness 2026-12-22: read; stale current-state claims corrected; dated history left as written._

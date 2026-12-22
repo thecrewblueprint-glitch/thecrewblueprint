@@ -172,3 +172,7 @@ Production Atlas is not a direct curriculum-content store. Use its public employ
 The owner controls product direction, scope changes, repository write-mode exceptions and canonical integration where approval is required.
 
 Agents may investigate and prepare complete proposals within granted authority. Capability does not create permission.
+
+---
+
+_Freshness 2026-12-22: read; stale current-state claims corrected; dated history left as written._

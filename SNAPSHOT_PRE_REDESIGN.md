@@ -1,4 +1,6 @@
 # The Crew Blueprint — Pre-Redesign Snapshot
+
+> **Historical record (2026-08-17), as of 2026-12-22.** It does not describe the current site; see `README.md`.
 ## Current State Documentation
 **Date:** 2026-08-17  
 **Purpose:** Capture existing architecture before design implementation begins
@@ -482,3 +484,7 @@ These will be enhanced, not replaced.
 
 **End of Snapshot**  
 Status: Ready to begin Phase 1 implementation
+
+---
+
+_Freshness 2026-12-22: relative links checked only; content not re-verified on this date._

@@ -153,3 +153,7 @@ documentation, and training/course content. No permission is granted to
 copy, reproduce, modify, distribute, or create derivative works from any
 portion of this repository without prior written authorization. See
 `NOTICE.md` and `LICENSE` for full terms.
+
+---
+
+_Freshness 2026-12-22: read; stale current-state claims corrected; dated history left as written._

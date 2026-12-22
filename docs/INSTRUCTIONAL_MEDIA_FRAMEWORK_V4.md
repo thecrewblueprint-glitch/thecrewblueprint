@@ -464,3 +464,7 @@ A lesson is ready when:
 - assessment questions live at the end of the course/session;
 - media is optimized and externally deliverable without inflating the GitHub Pages bundle;
 - safety/authorization boundaries remain accurate where relevant.
+
+---
+
+_Freshness 2026-12-22: relative links checked only; content not re-verified on this date._
