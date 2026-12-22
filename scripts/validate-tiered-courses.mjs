@@ -1,6 +1,7 @@
-import { readFile, readdir, stat } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { checkHtmlLinks } from './check-html-links.mjs';
 import { fieldCourses } from './course-data-field.mjs';
 import { leadCourses } from './course-data-lead.mjs';
 import { advancedCourses } from './course-data-advanced.mjs';
@@ -10,25 +11,26 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(scriptDir, '..');
 const sourceCourses = [...fieldCourses.slice(0, -1), ...leadCourses, ...advancedCourses, fieldCourses.at(-1), ...lightingCourses];
 const errors = [];
-const answerPositions = [0, 0, 0];
+
+// The 24 source records are kept for lineage. These no longer have a course-player page, by recorded decision,
+// so the page checks do not apply to them; scripts/validate-publication-locks.mjs checks the withheld ten.
+const WITHOUT_PLAYER_PAGE = new Map([
+  ...['lead-audio', 'lead-crew-chief-foundations', 'lead-electrics', 'lead-lighting', 'lead-rigging', 'lead-staging-carpentry',
+    'lead-video', 'pathway-electrics-03-system-load-planning', 'supervisor-event-operations', 'supervisor-predictive-hazard-recognition']
+    .map((slug) => [slug, 'withheld behind a lock page 2026-09-06 (commit 14db468)']),
+  ['field-skill-ratchet-straps', 'cut back to a non-procedural awareness page 2026-09-05 (commit 35bf0e2)'],
+  ['field-skill-cable-ramps-protectors', 'cut back to a route-awareness page 2026-09-05 (commit 56b9ab9)'],
+  ['field-skill-barricade-setup', 'cut back to a public-interface awareness page 2026-09-05 (commit f47ba4c)'],
+  ['pathway-lighting-01-support', 'rewritten as a standalone support page 2026-09-05 (commit f575458)']
+]);
 let sourceMappings = 0;
 const sourceUrls = new Set();
 let lessonCount = 0;
 let questionCount = 0;
+let playerPages = 0;
 
 function check(condition, message) {
   if (!condition) errors.push(message);
-}
-
-async function filesUnder(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...await filesUnder(fullPath));
-    else files.push(fullPath);
-  }
-  return files;
 }
 
 function extractCourseData(html, file) {
@@ -78,12 +80,29 @@ function validateCourseRecord(course) {
   }
 }
 
+async function validateSourceLineage(course) {
+  const packetNumber = course.packet.match(/Research Package (\d+)/)?.[1];
+  check(Boolean(packetNumber), `${course.slug}: packet number is missing`);
+  if (!packetNumber) return;
+  const packetCandidates = (await readdir(path.join(rootDir, 'research')))
+    .filter((name) => name.startsWith(`${packetNumber}-`) && name.endsWith('.md'));
+  check(packetCandidates.length === 1, `${course.slug}: expected one source packet for ${packetNumber}, found ${packetCandidates.length}`);
+  if (packetCandidates.length !== 1) return;
+  const packetText = await readFile(path.join(rootDir, 'research', packetCandidates[0]), 'utf8');
+  for (const source of course.sources || []) {
+    sourceMappings += 1;
+    sourceUrls.add(source.url);
+    check(packetText.includes(source.url), `${course.slug}: source URL is not present in ${packetCandidates[0]} (${source.url})`);
+  }
+}
+
 async function validateGeneratedPages() {
   const slugs = new Set();
   const tierCounts = new Map();
   const catalog = await readFile(path.join(rootDir, 'courses.html'), 'utf8');
-  for (const course of sourceCourses) {
+  for (const [courseIndex, course] of sourceCourses.entries()) {
     validateCourseRecord(course);
+    await validateSourceLineage(course);
     check(!slugs.has(course.slug), `${course.slug}: duplicate slug`);
     slugs.add(course.slug);
     tierCounts.set(course.tierClass, (tierCounts.get(course.tierClass) || 0) + 1);
@@ -97,7 +116,12 @@ async function validateGeneratedPages() {
       errors.push(`${course.slug}: generated HTML is missing`);
       continue;
     }
-    check(html.includes('<meta name="robots" content="noindex,follow" />'), `${course.slug}: review build must remain noindex`);
+    if (WITHOUT_PLAYER_PAGE.has(course.slug)) {
+      check(!html.includes('id="courseData"'), `${course.slug}: has a course-player page again; remove it from WITHOUT_PLAYER_PAGE`);
+      continue;
+    }
+    playerPages += 1;
+    check(/<meta name="robots" content="noindex,\s*follow"\s*\/?>/.test(html), `${course.slug}: review build must remain noindex`);
     check(html.includes('../css/tiered-course.css'), `${course.slug}: missing shared course stylesheet`);
     check(html.includes('../js/tiered-course.js'), `${course.slug}: missing shared course runtime`);
     const embedded = extractCourseData(html, path.relative(rootDir, outputPath));
@@ -106,24 +130,10 @@ async function validateGeneratedPages() {
     check(embedded.title === course.title, `${course.slug}: embedded title mismatch`);
     check(embedded.modules?.length === course.modules.length, `${course.slug}: embedded module count mismatch`);
     check(embedded.quiz?.length === 5, `${course.slug}: generated page does not contain five questions`);
-    for (const question of embedded.quiz || []) {
-      if (Number.isInteger(question.answer) && question.answer >= 0 && question.answer <= 2) {
-        answerPositions[question.answer] += 1;
-      }
-    }
-
-    const packetNumber = course.packet.match(/Research Package (\d+)/)?.[1];
-    check(Boolean(packetNumber), `${course.slug}: packet number is missing`);
-    if (!packetNumber) continue;
-    const packetCandidates = (await readdir(path.join(rootDir, 'research')))
-      .filter((name) => name.startsWith(`${packetNumber}-`) && name.endsWith('.md'));
-    check(packetCandidates.length === 1, `${course.slug}: expected one source packet for ${packetNumber}, found ${packetCandidates.length}`);
-    if (packetCandidates.length !== 1) continue;
-    const packetText = await readFile(path.join(rootDir, 'research', packetCandidates[0]), 'utf8');
-    for (const source of course.sources || []) {
-      sourceMappings += 1;
-      sourceUrls.add(source.url);
-      check(packetText.includes(source.url), `${course.slug}: source URL is not present in ${packetCandidates[0]} (${source.url})`);
+    // The builder rotates each correct answer so positions stay balanced across the source set.
+    for (const [questionIndex, question] of (embedded.quiz || []).entries()) {
+      check(question.answer === ((courseIndex * 2) + questionIndex) % 3, `${course.slug}: question ${questionIndex + 1} lost its rotated answer position`);
+      check(question.options?.[question.answer] === course.quiz[questionIndex].options[course.quiz[questionIndex].answer], `${course.slug}: question ${questionIndex + 1} answer key differs from its source record`);
     }
   }
   check(sourceCourses.length === 24, `expected 24 courses, found ${sourceCourses.length}`);
@@ -141,60 +151,11 @@ async function validateGeneratedPages() {
     check(tierCounts.get(tierClass) === expected, `${tierClass}: expected ${expected} courses, found ${tierCounts.get(tierClass) || 0}`);
   }
   check(questionCount === 120, `expected 120 source questions, found ${questionCount}`);
-  check(Math.max(...answerPositions) - Math.min(...answerPositions) <= 1, `generated answer positions are not balanced: ${answerPositions.join('/')}`);
-}
-
-function localTarget(rawTarget, sourceFile) {
-  if (!rawTarget || /^(?:https?:|mailto:|tel:|data:|javascript:|#)/i.test(rawTarget)) return null;
-  const target = rawTarget.split('#')[0].split('?')[0];
-  if (!target) return null;
-  let decoded;
-  try {
-    decoded = decodeURIComponent(target);
-  } catch {
-    decoded = target;
-  }
-  return decoded.startsWith('/')
-    ? path.join(rootDir, decoded)
-    : path.resolve(path.dirname(sourceFile), decoded);
-}
-
-async function targetExists(target) {
-  try {
-    const info = await stat(target);
-    if (info.isDirectory()) await stat(path.join(target, 'index.html'));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function validateLiveLinks() {
-  const htmlFiles = (await filesUnder(rootDir))
-    .filter((file) => file.endsWith('.html'))
-    .filter((file) => !file.includes(`${path.sep}_archived${path.sep}`))
-    .filter((file) => !file.includes(`${path.sep}.git${path.sep}`));
-  let linkCount = 0;
-  for (const file of htmlFiles) {
-    const html = await readFile(file, 'utf8');
-    const ids = [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((match) => match[1]);
-    const seenIds = new Set();
-    for (const id of ids) {
-      check(!seenIds.has(id), `${path.relative(rootDir, file)}: duplicate id "${id}"`);
-      seenIds.add(id);
-    }
-    for (const match of html.matchAll(/\s(?:href|src)=["']([^"']+)["']/g)) {
-      const target = localTarget(match[1], file);
-      if (!target) continue;
-      linkCount += 1;
-      check(await targetExists(target), `${path.relative(rootDir, file)}: missing local target ${match[1]}`);
-    }
-  }
-  return { htmlFiles: htmlFiles.length, linkCount };
 }
 
 await validateGeneratedPages();
-const linkReport = await validateLiveLinks();
+const linkReport = checkHtmlLinks(rootDir);
+errors.push(...linkReport.current);
 
 if (errors.length) {
   console.error(`Tiered-course validation failed with ${errors.length} error(s):`);
@@ -202,9 +163,10 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   console.log('Tiered-course validation passed.');
-  console.log(`- ${sourceCourses.length} courses`);
+  console.log(`- ${sourceCourses.length} source courses: ${playerPages} with course-player pages, ${WITHOUT_PLAYER_PAGE.size} without`);
   console.log(`- ${lessonCount} lessons`);
-  console.log(`- ${questionCount} questions (${answerPositions.join('/')} answer-position balance)`);
+  console.log(`- ${questionCount} source questions`);
   console.log(`- ${sourceMappings} course-to-packet source mappings (${sourceUrls.size} unique URLs)`);
-  console.log(`- ${linkReport.htmlFiles} live HTML files and ${linkReport.linkCount} local references`);
+  for (const [slug, reason] of WITHOUT_PLAYER_PAGE) console.log(`  - ${slug}: ${reason}`);
+  console.log(`- ${linkReport.currentFiles} current HTML files and ${linkReport.currentLinks} local references`);
 }

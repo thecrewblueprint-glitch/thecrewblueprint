@@ -141,7 +141,40 @@ for (const course of webProjection.courses) {
   assert((course.work_bridge?.atlas_route_ids || []).length === 0, `Public course projection exposed Atlas route IDs for ${course.identity.canonical_course_id}.`);
 }
 
+// MEDIA and REVIEW records must reach the course they describe. A renamed matrix field once emptied both joins silently.
+const matrixDir = path.join(researchDir, 'matrix');
+const readFamily = (prefix) => fs.readdirSync(matrixDir)
+  .filter((name) => name.endsWith('.jsonl') && (name === `${prefix}.jsonl` || name.startsWith(`${prefix}_`)))
+  .sort()
+  .flatMap((name) => readJsonl(path.join(matrixDir, name)));
+const contentRows = new Map(readFamily('content').filter((row) => row.content_id && !row.content_lineage_edge_id).map((row) => [row.content_id, row]));
+const courseOf = (id) => { const row = contentRows.get(id); return row ? row.course_id || (row.content_type === 'course' ? row.content_id : null) : null; };
+const projectedById = new Map(webProjection.courses.map((course) => [course.identity.canonical_course_id, course]));
+let joinedMedia = 0;
+let joinedReviews = 0;
+for (const row of readFamily('media')) for (const contentId of row.content_ids_supported || []) {
+  const course = projectedById.get(courseOf(contentId));
+  if (!course) continue;
+  assert(course.media.media_ids.includes(row.media_id), `Media ${row.media_id} supports ${contentId} but is missing from projected course ${course.identity.canonical_course_id}.`);
+  joinedMedia += 1;
+}
+for (const row of readFamily('reviews')) {
+  const course = projectedById.get(courseOf(row.content_id_or_domain_id));
+  if (!course) continue;
+  assert(course.evidence.review_states.includes(`${row.review_type}:${row.disposition}`), `Review ${row.review_id} is missing from projected course ${course.identity.canonical_course_id}.`);
+  joinedReviews += 1;
+}
+assert(joinedMedia > 0 && joinedReviews > 0, 'No media or review record resolved to a projected course; check the matrix field names.');
+
+for (const course of webProjection.courses) {
+  const page = course.client?.return_route;
+  assert(page && fs.existsSync(path.join(root, page)), `Return route for ${course.identity.canonical_course_id} is not a page in this repository: ${page}`);
+  const route = course.identity?.route_id;
+  if (route) assert(fs.existsSync(path.join(root, route.split(/[?#]/)[0])), `Learner route for ${course.identity.canonical_course_id} is not a page in this repository: ${route}`);
+}
+
 console.log('Successor projection validation passed.');
+console.log(`${joinedMedia} media links and ${joinedReviews} review records joined to their courses; every return route resolves.`);
 console.log(`143/143 canonical identities projected; ${fieldGroup.course_ids.length} Field Skills preserved; ${initialEntryIds.length} initial lanes independent.`);
 console.log(`${researchEdges.length} learner-path edges validated with zero hard prerequisites.`);
 console.log('Production Atlas public access is locked with zero active learner routes.');

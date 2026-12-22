@@ -18,7 +18,7 @@
 .graph-badge.is-future{border-color:rgba(156,199,244,.28);background:rgba(156,199,244,.06);color:#b8d6f4}
 .graph-badge.is-mapped,.graph-badge.is-neutral{border-color:#31404d;background:#101820;color:#aab7c3}
 .graph-lane-sample{display:grid;gap:8px;margin:17px 0}
-.graph-lane-sample>div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,.055);color:#d1dae2;font-size:.83rem}
+.graph-lane-sample>div,.graph-lane-sample>a{display:grid;min-height:44px;text-decoration:none;grid-template-columns:minmax(0,1fr) max-content;gap:8px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,.055);color:#d1dae2;font-size:.83rem}
 .graph-card-action{margin-top:12px}
 .graph-card-note{display:block;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);color:#8f9dab;font-size:.78rem;line-height:1.5}
 .graph-course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -50,3 +50,16 @@
   .graph-source-count{grid-column:auto}.graph-lane,.graph-card,.graph-source-card,.graph-stat,.graph-nav-card{border-radius:14px}
   .graph-card-action{width:100%}
 }
+.graph-lane-sample>a>span:first-child{text-decoration:underline;text-decoration-color:#4b5f71;text-underline-offset:3px}.graph-lane-sample>a:hover>span:first-child{color:var(--accent-strong);text-decoration-color:currentColor}
+.graph-library-controls{display:grid;grid-template-columns:minmax(220px,440px) 1fr;gap:12px;align-items:center;margin-bottom:16px}
+.graph-library-controls input{min-height:44px;width:100%;border:1px solid var(--line-strong);border-radius:10px;background:#0e151c;color:var(--ink);padding:9px 12px;font:inherit}
+.graph-library{display:grid;gap:10px}
+.graph-group{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,rgba(18,25,33,.98),rgba(21,30,39,.98));scroll-margin-top:90px}
+.graph-group>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 20px;color:var(--ink);font-weight:800;cursor:pointer;list-style:none}
+.graph-group>summary::-webkit-details-marker{display:none}
+.graph-group>summary::after{content:"+";margin-left:auto;color:var(--accent-strong);font-size:1.3rem;line-height:1}.graph-group[open]>summary::after{content:"\2212"}
+.graph-group>summary:hover{color:var(--accent-strong)}.graph-group>summary:focus-visible{outline:3px solid var(--accent-strong);outline-offset:2px;border-radius:var(--radius)}
+.graph-group>.graph-course-grid{padding:4px 16px 16px}
+.graph-status-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media(max-width:620px){.graph-library-controls{grid-template-columns:1fr}.graph-library-controls .graph-source-count{text-align:left}.graph-source-link{min-height:44px;align-items:center}}
+.graph-more{margin-top:16px}.graph-source-card:focus{outline:2px solid var(--accent-strong);outline-offset:2px}

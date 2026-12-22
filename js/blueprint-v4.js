@@ -5,6 +5,12 @@
       const open=nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded',String(open));
     });
+    document.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||!nav.classList.contains('open'))return;
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded','false');
+      toggle.focus();
+    });
   }
 
   const courseRoot=document.querySelector('[data-course]');
@@ -14,7 +20,7 @@
       const link=document.createElement('link');
       link.rel='stylesheet';
       const script=document.currentScript;
-      link.href=script&&script.src?new URL('../css/course-dashboard-v4.css?v=20260909-1',script.src).href:'../css/course-dashboard-v4.css?v=20260909-1';
+      link.href=script&&script.src?new URL('../css/course-dashboard-v4.css?v=20261222-1',script.src).href:'../css/course-dashboard-v4.css?v=20261222-1';
       document.head.appendChild(link);
     }
   }
@@ -85,6 +91,10 @@
     state.assessment=state.assessment&&typeof state.assessment==='object'?state.assessment:{passed:false,bestScore:0,attempts:0};
     state.active=typeof state.active==='string'||Number.isInteger(state.active)?state.active:0;
     store[id]=state;
+
+    // Recorded so Home, Start Here and Courses can show progress without opening the course.
+    state.lessonCount=lessons.length;
+    state.openedAt=Date.now();
 
     const completedSet=new Set(state.completedLessons.filter(n=>Number.isInteger(n)&&n>=0&&n<lessons.length));
     const lessonNames=lessons.map((lesson,index)=>{
@@ -355,6 +365,57 @@
     if(state.active==='assessment'&&completedSet.size!==lessons.length)state.active=Math.max(0,panels.findIndex((_,i)=>!completedSet.has(i)));
     activate(state.active,false);
   });
+
+  // Progress and resume on the pages that list the foundation courses.
+  const foundation=[
+    ['crew-ready','Crew Ready'],
+    ['systems-thinking','Systems Thinking for Live Production'],
+    ['shop-logistics','Shop, Warehouse & Logistics'],
+    ['department-explorer','Department Explorer']
+  ];
+  const progressFor=id=>{
+    const state=store[id];
+    if(!state||typeof state!=='object'||!state.assessment)return null;
+    const done=Array.isArray(state.completedLessons)?state.completedLessons.length:0;
+    const total=Number(state.lessonCount)||0;
+    return {
+      done,total,
+      passed:!!state.assessment.passed,
+      openedAt:Number(state.openedAt)||0,
+      label:state.assessment.passed?'Course complete':`${done}${total?` of ${total}`:''} lesson${(total||done)===1?'':'s'} complete`
+    };
+  };
+
+  if(!courseRoot){
+    document.querySelectorAll('.course-card a[href],.path-card a[href]').forEach(link=>{
+      const match=foundation.find(([id])=>link.getAttribute('href').endsWith(`courses-v4/${id}.html`));
+      const progress=match&&progressFor(match[0]);
+      if(!progress||(!progress.done&&!progress.passed))return;
+      const line=document.createElement('p');
+      line.className=`card-progress${progress.passed?' is-complete':''}`;
+      line.textContent=progress.label;
+      link.before(line);
+    });
+
+    const band=document.querySelector('[data-resume]');
+    const started=foundation.map(([id,title])=>({id,title,progress:progressFor(id)})).filter(item=>item.progress);
+    if(band&&started.length){
+      const unfinished=started.filter(item=>!item.progress.passed).sort((a,b)=>b.progress.openedAt-a.progress.openedAt)[0];
+      const untouched=foundation.find(([id])=>!progressFor(id));
+      let title,detail,href,action;
+      if(unfinished){title=unfinished.title;detail=unfinished.progress.label;href=`courses-v4/${unfinished.id}.html`;action='Continue course';}
+      else if(untouched){title=untouched[1];detail='Next foundation course';href=`courses-v4/${untouched[0]}.html`;action='Start next course';}
+      else{title='Choose a department';detail='All four foundation courses complete';href='departments.html';action='Open department pathways';}
+      const shell=document.createElement('div');shell.className='shell resume-inner';
+      const text=document.createElement('div');
+      const kicker=document.createElement('span');kicker.className='kicker';kicker.textContent=unfinished?'Pick up where you left off':'Up next';
+      const strong=document.createElement('strong');strong.textContent=title;
+      const small=document.createElement('span');small.className='resume-detail';small.textContent=detail;
+      text.append(kicker,strong,small);
+      const link=document.createElement('a');link.className='btn primary';link.href=href;link.textContent=action;
+      shell.append(text,link);band.replaceChildren(shell);band.hidden=false;
+    }
+  }
 
   document.querySelectorAll('[data-premium-lock]').forEach(btn=>btn.addEventListener('click',e=>{
     if(btn.getAttribute('href')==='#'){

@@ -12,6 +12,8 @@ View the live site here (GitHub Pages):
 
 ## Current Public State
 
+> **As of 2026-12-22:** this section, and the "holding page" wording below, are out of date. GitHub Pages, built from `main`, now serves a `noindex` "Research Rebuild" homepage that links to Start Here, Courses, Advanced and Sources. `thecrewblueprint.com` redirects to a WordPress maintenance page.
+
 `main` currently serves a neutral rebuild-in-progress page. Neither the prior
 V2 product nor the clean-sheet prototype is the chosen architecture. Both are
 preserved as exact archival branches and are reference material only:
@@ -126,8 +128,13 @@ rollback:
 
 ```bash
 node scripts/apply-publication-locks.mjs
-node scripts/validate-publication-locks.mjs
+node scripts/validate-publication-locks.mjs --rollback
 ```
+
+Without `--rollback`, `validate-publication-locks.mjs` reports that the
+site-wide lock is superseded and checks the ten course pages that are still
+withheld. `scripts/check-html-links.mjs` checks every internal link and anchor
+in the current pages; add `--frozen` to list old links inside frozen builds.
 
 `_config.yml` retains the prior publication exclusions for research,
 curriculum data modules, build scripts, and archived snapshots. Rebuild work
@@ -153,3 +160,7 @@ documentation, and training/course content. No permission is granted to
 copy, reproduce, modify, distribute, or create derivative works from any
 portion of this repository without prior written authorization. See
 `NOTICE.md` and `LICENSE` for full terms.
+
+---
+
+_Freshness 2026-12-22: read; stale current-state claims corrected; dated history left as written._

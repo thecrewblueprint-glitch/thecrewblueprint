@@ -235,15 +235,16 @@ for (const edge of supportEdges) {
   supportByContent.get(edge.content_id).push(edge);
 }
 
+const contentById = new Map(content.map((row) => [row.content_id, row]));
+// MEDIA and REVIEW rows point at CONTENT records (or directly at a course record), never at a course_id field.
+const courseIdForContent = (contentId) => {
+  const row = contentById.get(contentId);
+  return row ? row.course_id || (row.content_type === 'course' ? row.content_id : null) : null;
+};
+
 const mediaByCourse = new Map();
 for (const row of media) {
-  const refs = unique([
-    row.course_id,
-    ...(Array.isArray(row.course_ids) ? row.course_ids : []),
-    ...(Array.isArray(row.content_id_or_course_refs) ? row.content_id_or_course_refs : []),
-  ]);
-  for (const ref of refs) {
-    if (!mappedCourseIds.includes(ref)) continue;
+  for (const ref of unique((row.content_ids_supported || []).map(courseIdForContent))) {
     if (!mediaByCourse.has(ref)) mediaByCourse.set(ref, []);
     mediaByCourse.get(ref).push(row);
   }
@@ -251,9 +252,8 @@ for (const row of media) {
 
 const reviewsByCourse = new Map();
 for (const row of reviews) {
-  const directCourseId = row.course_id || null;
-  const contentTarget = row.content_id ? content.find((item) => item.content_id === row.content_id) : null;
-  const courseId = directCourseId || contentTarget?.course_id || null;
+  // Domain-level reviews (D-*) do not resolve to one course and stay out of the course projection.
+  const courseId = courseIdForContent(row.content_id_or_domain_id);
   if (!courseId) continue;
   if (!reviewsByCourse.has(courseId)) reviewsByCourse.set(courseId, []);
   reviewsByCourse.get(courseId).push(row);
@@ -448,9 +448,9 @@ const courseProjection = mappedCourseIds.map((courseId) => {
       support_strengths: unique(courseSupport.map((edge) => edge.support_strength)),
       authority_class: unique(courseContent.map((row) => row.authority_class)),
       required_qualifiers: qualifiers,
-      last_evidence_review: unique(courseContent.map((row) => row.last_content_reviewed_at).concat(courseReviews.map((row) => row.reviewed_at || row.review_date))).sort().at(-1) || null,
+      last_evidence_review: unique(courseContent.map((row) => row.last_content_reviewed_at).concat(courseReviews.map((row) => row.review_date))).sort().at(-1) || null,
       freshness_state: unique(courseSourceIds.map((id) => sourceById.get(id)?.freshness_class)),
-      review_states: unique(courseReviews.map((row) => row.review_status || row.status || row.review_state)),
+      review_states: unique(courseReviews.map((row) => `${row.review_type}:${row.disposition}`)).sort(),
     },
     boundary: {
       safety_criticality: maxSafety(courseContent.map((row) => row.safety_criticality)),
@@ -486,7 +486,7 @@ const courseProjection = mappedCourseIds.map((courseId) => {
     },
     client: {
       navigation_parent: deriveSurface(group),
-      return_route: deriveSurface(group) === 'field' ? 'field.html' : deriveSurface(group) === 'contexts' ? 'contexts.html' : deriveSurface(group) === 'find_work' ? 'find-work.html' : 'learn.html',
+      return_route: deriveSurface(group) === 'field' ? 'field.html' : deriveSurface(group) === 'contexts' ? 'contexts.html' : 'learn.html',
       related_nodes: unique(adjacency.get(courseId) || []),
       source_panel_enabled: true,
       progress_semantics: 'viewed != completed != assessed != observed_practice != employer_or_site_authorization',

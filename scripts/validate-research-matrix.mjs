@@ -165,7 +165,29 @@ for (const asset of media) {
   if (asset.status === 'approved' && !asset.text_fallback_complete) errors.push(`${location(asset,'MEDIA')}: approved ${asset.media_id} requires a complete text fallback`);
 }
 
-for (const row of content) if (row.course_id && !courseIds.has(row.course_id) && row.publication_state !== 'planned') warnings.push(`${location(row,'CONTENT')}: course_id ${row.course_id} not yet in course_inventory.jsonl`);
+// Every CONTENT row must name a course in the inventory, an alias of one, or be listed as pending with its evidence.
+const readMatrixFile = (name) => fs.readFileSync(path.join(root, 'research', 'matrix', name), 'utf8').split(/\r?\n/).filter((line) => line.trim()).map((line) => JSON.parse(line));
+const courseAliases = new Map(readMatrixFile('course_id_aliases.jsonl').map((row) => [row.alias_course_id, row.canonical_course_id]));
+const pendingLinks = new Map(readMatrixFile('course_link_pending.jsonl').map((row) => [row.content_id, row]));
+let aliasedLinks = 0;
+for (const [alias, canonical] of courseAliases) {
+  if (courseIds.has(alias)) errors.push(`course alias ${alias} is also a course in course_inventory.jsonl`);
+  if (!courseIds.has(canonical)) errors.push(`course alias ${alias} points to ${canonical}, which is not in course_inventory.jsonl`);
+}
+for (const row of content) {
+  const pending = pendingLinks.get(row.content_id);
+  const canonical = courseAliases.get(row.course_id);
+  const linked = courseIds.has(row.course_id) || Boolean(canonical);
+  if (linked && pending) errors.push(`${location(row,'CONTENT')}: ${row.content_id} now resolves to a course; remove it from course_link_pending.jsonl`);
+  if (canonical) {
+    aliasedLinks += 1;
+    if (row.superseded_by_content_id && row.superseded_by_content_id !== canonical) errors.push(`${location(row,'CONTENT')}: ${row.content_id} is superseded by ${row.superseded_by_content_id}, but its course alias points to ${canonical}`);
+  }
+  if (linked) continue;
+  if (!pending) errors.push(`${location(row,'CONTENT')}: ${row.content_id} has course_id ${row.course_id ?? 'null'}, which is not in the inventory, the aliases or course_link_pending.jsonl`);
+  else if (pending.course_id !== (row.course_id ?? null) || !pending.reason || !pending.evidence) errors.push(`course_link_pending.jsonl: ${row.content_id} entry is incomplete or no longer matches its CONTENT row`);
+}
+for (const id of pendingLinks.keys()) if (!contentIds.has(id)) errors.push(`course_link_pending.jsonl: ${id} is not a CONTENT row`);
 for (const course of courseInventory) if (!content.find((row) => row.content_id === course.course_id && row.content_type === 'course')) warnings.push(`course ${course.course_id}: canonical inventory exists but CONTENT course record has not yet been backfilled`);
 for (const row of fundamentalsMap) for (const id of [row.primary_competency_id,...(row.secondary_competency_ids || [])]) if (!validCompetencyId(id)) errors.push(`${location(row,'fundamentals map')}: invalid competency ID ${id}`);
 
@@ -200,6 +222,7 @@ for (const question of content.filter((row) => row.content_type === 'question'))
 }
 
 console.log(`Research matrix validation\n- CONTENT: ${content.length}\n- SOURCE: ${sources.length}\n- SUPPORT_EDGE: ${supportEdges.length}\n- COMPETENCY_CONTENT_EDGE: ${competencyEdges.length}\n- RESEARCH_COMPETENCY_EDGE: ${researchCompetencyEdges.length}\n- CONTENT_LINEAGE_EDGE: ${lineageEdges.length}\n- REVIEW: ${reviews.length}\n- MEDIA: ${media.length}\n- COURSE inventory: ${courseInventory.length}\n- Fundamentals lesson mappings: ${fundamentalsMap.length}`);
+console.log(`- Content-to-course links: ${content.length - aliasedLinks - pendingLinks.size} direct, ${aliasedLinks} by alias, ${pendingLinks.size} pending (course_link_pending.jsonl)`);
 if (warnings.length) { console.log(`\nWarnings (${warnings.length}):`); warnings.forEach((warning) => console.log(`- ${warning}`)); }
 if (errors.length) { console.error(`\nErrors (${errors.length}):`); errors.forEach((error) => console.error(`- ${error}`)); process.exit(1); }
 console.log('\nPASS — normalized research matrix is internally consistent for the records currently backfilled.');

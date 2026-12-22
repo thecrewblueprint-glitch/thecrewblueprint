@@ -138,7 +138,7 @@ learner-path-edges.json
 production-atlas-links.json
 ```
 
-The Pages workflow generates these files before packaging the static site. The public projection may contain canonical course/navigation identity, evidence summaries, public source metadata, qualification boundaries, media state, and stable Atlas routes. It must not contain private Roadmapdev records, personal information, or copied volatile Atlas work data.
+The Pages workflow generates these files before packaging the static site. `web-client-projection.json` is also committed, because GitHub's branch-based Pages build does not run the generator and the learner pages fetch that file; `scripts/test-published-projection.mjs` fails when the committed copy is stale. The public projection may contain canonical course/navigation identity, evidence summaries, public source metadata, qualification boundaries, media state, and stable Atlas routes. It must not contain private Roadmapdev records, personal information, or copied volatile Atlas work data.
 
 `scripts/validate-successor-projections.mjs` currently protects the accepted PR #57 invariants, including:
 

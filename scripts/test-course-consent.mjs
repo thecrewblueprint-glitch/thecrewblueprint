@@ -39,6 +39,7 @@ class MockElement {
     this.disabled = false;
     this.removed = false;
     this.nodes = new Map();
+    this.dataset = {};
   }
 
   set className(value) {
@@ -123,8 +124,14 @@ function runConsent(initialRecord) {
     },
     dispatchEvent(event) {
       this.dispatched.push(event);
+    },
+    // The runtime asks for its course-shell assets by data attribute before adding them.
+    querySelector(selector) {
+      assert.match(selector, /^(link|script)\[data-cb-course-shell\]$/);
+      return document.head.children.find((child) => child.tagName === selector.split('[')[0] && child.dataset.cbCourseShell) || null;
     }
   };
+  document.head = new MockElement(document, 'head');
   document.body = new MockElement(document, 'body');
   document.activeElement = new MockElement(document, 'main');
   document.body.appendChild(document.activeElement);
@@ -169,6 +176,11 @@ function runConsent(initialRecord) {
 }
 
 const fresh = runConsent(null);
+assert.deepEqual(
+  fresh.document.head.children.map((child) => child.href || child.src),
+  ['css/course-shell.css', 'js/course-shell.js'].map((file) => `https://example.test/thecrewblueprint/${file}`),
+  'the shared course shell should load once from the site root'
+);
 assert.equal(fresh.document.body.children.length, 2, 'missing record should show the gate');
 assert.equal(fresh.document.body.classList.contains('cb-consent-open'), true);
 const backdrop = fresh.document.body.children[1];

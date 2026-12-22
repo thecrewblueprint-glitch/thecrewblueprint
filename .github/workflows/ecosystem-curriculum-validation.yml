@@ -17,6 +17,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # Runs before any generator: the generators overwrite the committed files this compares.
+      - name: Check the committed learner projection is current
+        run: node scripts/test-published-projection.mjs
+      - name: Check internal links in current pages
+        run: node scripts/check-html-links.mjs
+      - name: Check course-player routing
+        run: node scripts/test-tiered-course-routing.mjs
       - name: Generate ecosystem matrix
         run: node scripts/generate-ecosystem-matrix.mjs
       - name: Generate successor projections

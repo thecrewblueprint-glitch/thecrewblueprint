@@ -1,5 +1,7 @@
 # The Crew Blueprint — V4 Instructional Media & Interaction Framework
 
+> **As of 2026-12-22:** issue #65 closed on 2026-09-09. `css/learning-components-v4.css` and `js/learning-components-v4.js`, named below, are not in the repository.
+
 Status: owner-review implementation standard
 
 Issue: #65
@@ -464,3 +466,7 @@ A lesson is ready when:
 - assessment questions live at the end of the course/session;
 - media is optimized and externally deliverable without inflating the GitHub Pages bundle;
 - safety/authorization boundaries remain accurate where relevant.
+
+---
+
+_Freshness 2026-12-22: read; stale current-state claims corrected; dated history left as written._

@@ -25,6 +25,8 @@ This directory is the repository-readable normalized evidence store connecting *
 - `fundamentals_lesson_competency_map.jsonl` — all 34 current Fundamentals lessons mapped to competencies.
 - `route_compatibility_inventory.jsonl` — legacy/deep-link/supersession candidates that must not be counted as separate canonical courses.
 - `competency_id_aliases.jsonl` — deprecated IDs mapped to canonical IDs.
+- `course_id_aliases.jsonl` — superseded planned course IDs mapped to the canonical course. A reader that joins CONTENT to courses must apply it, or 12 rows look unlinked.
+- `course_link_pending.jsonl` — CONTENT rows that no repository record ties to a course, with the reason and evidence for each. The validator fails when a row is unlinked and unlisted, or listed after it resolves.
 
 A logical table may be physically partitioned. `scripts/validate-research-matrix.mjs` treats recognized partitions as one logical table and validates references globally. Partition loading is generic so new valid `content_*`, `sources_*`, `support_edges_*`, `competency_content_edges_*`, `research_competency_edges_*`, `content_lineage_edges_*`, `reviews_*`, and `media_*` files are not silently omitted.
 

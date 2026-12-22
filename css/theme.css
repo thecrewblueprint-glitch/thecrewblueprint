@@ -1871,3 +1871,26 @@ img { max-width: 100%; display: block; }
 @media (max-width: 820px) {
   .cb-lesson-nav { grid-template-columns: 1fr; }
 }
+
+/* Catalog tag for a course that currently opens to a lock page. */
+.cb-not-open {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--cb-border);
+  border-radius: 999px;
+  color: var(--cb-muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Fingers, not cursors: small text links get a full-size tap area on phones. */
+@media (max-width: 820px) {
+  .cb-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; }
+  .cookie-notice-dismiss,
+  .cb-resource-tab-btn { min-height: 44px; }
+  .cb-dept-card { min-width: 0; }
+  .cb-dept-course-list a { flex-wrap: wrap; }
+  .cb-not-open { margin-left: 0; }
+}
