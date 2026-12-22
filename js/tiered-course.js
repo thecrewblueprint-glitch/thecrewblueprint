@@ -249,5 +249,8 @@
     }
   });
 
+  // A lesson link followed on the same page only changes the hash; show that lesson.
+  window.addEventListener('hashchange', () => render(getCurrentId(), false));
+
   render(getCurrentId(), false);
 }());
