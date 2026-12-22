@@ -4738,9 +4738,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -5214,12 +5216,19 @@
           "Do not infer that the learner's own classification or every payroll dispute is resolved by this fact sheet.",
           "Actual method may be paper, app, steward sheet, timecard or other employer/local process."
         ],
-        "last_evidence_review": "2026-08-31",
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [
           "periodic",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted",
+          "citation:accepted_with_qualification",
+          "citation:revise",
+          "practitioner:accepted_with_qualification",
+          "safety:accepted_with_qualification",
+          "safety:revise"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -5457,7 +5466,9 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "moderate",
@@ -5480,11 +5491,18 @@
         "historical_route_is_not_entitlement_protection": false
       },
       "media": {
-        "media_ids": [],
-        "media_type": [],
+        "media_ids": [
+          "V-FLD-ROAD-CASE-TURN-001",
+          "V-FLD-ROAD-CASE-PARK-001"
+        ],
+        "media_type": [
+          "sequence"
+        ],
         "learning_purpose": [],
         "rights_state": [],
-        "review_state": [],
+        "review_state": [
+          "owner_review"
+        ],
         "safety_review_state": []
       },
       "work_bridge": {
@@ -5600,7 +5618,10 @@
           "fast_changing",
           "version_bound"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification",
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -5625,11 +5646,17 @@
         "historical_route_is_not_entitlement_protection": false
       },
       "media": {
-        "media_ids": [],
-        "media_type": [],
+        "media_ids": [
+          "V-FLD-CABLE-OVERUNDER-SEQUENCE"
+        ],
+        "media_type": [
+          "sequence"
+        ],
         "learning_purpose": [],
         "rights_state": [],
-        "review_state": [],
+        "review_state": [
+          "owner_review"
+        ],
         "safety_review_state": []
       },
       "work_bridge": {
@@ -5730,7 +5757,9 @@
         "freshness_state": [
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:blocked"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -5868,12 +5897,14 @@
           "Do not generalize this enforcement guidance to all shipper/helper liability questions outside FMCSA scope.",
           "Helper report-back remains an internal/workplace task state, not regulatory signoff."
         ],
-        "last_evidence_review": "2026-08-31",
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [
           "fast_changing",
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -6004,7 +6035,9 @@
         "freshness_state": [
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:blocked"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -6142,7 +6175,9 @@
           "periodic",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:blocked"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -6304,7 +6339,9 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "moderate",
@@ -6462,7 +6499,9 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -6622,7 +6661,9 @@
           "periodic",
           "version_bound"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -6774,7 +6815,9 @@
           "fast_changing",
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -6923,7 +6966,9 @@
           "fast_changing",
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -7072,7 +7117,9 @@
           "version_bound",
           "jurisdiction_bound"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -7219,7 +7266,9 @@
         "freshness_state": [
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -7368,7 +7417,9 @@
         "freshness_state": [
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -7519,7 +7570,9 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -7668,7 +7721,9 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -7813,7 +7868,9 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -7968,7 +8025,9 @@
           "fast_changing",
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -8081,9 +8140,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -8193,9 +8254,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -8362,7 +8425,10 @@
           "periodic",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification",
+          "safety:revise"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -8598,7 +8664,11 @@
           "fast_changing",
           "version_bound"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification",
+          "practitioner:blocked",
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -8633,11 +8703,18 @@
         "historical_route_is_not_entitlement_protection": true
       },
       "media": {
-        "media_ids": [],
-        "media_type": [],
+        "media_ids": [
+          "V-LTG-CONTROL-FLOW-001",
+          "V-LTG-C2-LOAD-PATH-001"
+        ],
+        "media_type": [
+          "diagram"
+        ],
         "learning_purpose": [],
         "rights_state": [],
-        "review_state": [],
+        "review_state": [
+          "owner_review"
+        ],
         "safety_review_state": []
       },
       "work_bridge": {
@@ -9310,7 +9387,9 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -9700,7 +9779,10 @@
           "fast_changing",
           "version_bound"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification",
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -9891,7 +9973,11 @@
           "periodic",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification",
+          "citation:revise",
+          "safety:revise"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -10840,7 +10926,9 @@
           "fast_changing",
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -11223,7 +11311,10 @@
           "periodic",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:revise",
+          "safety:blocked"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -11421,7 +11512,10 @@
           "version_bound",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification",
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -12722,12 +12816,14 @@
           "Recognition and escalation are not inspection signoff or rigging authorization.",
           "Keep certification, employer authorization and site assignment distinct."
         ],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [
           "periodic",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -13208,12 +13304,14 @@
           "Use the controlling employer/site/regulatory requirements for actual work.",
           "Awareness learning is not qualification, appointment or site authorization."
         ],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [
           "fast_changing",
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -13630,11 +13728,15 @@
           "Use only as structural-authority context, not assembly guidance.",
           "Ask/follow assignment rather than infer handling method."
         ],
-        "last_evidence_review": "2026-08-31",
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification",
+          "safety:accepted_with_qualification",
+          "safety:blocked"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -13810,7 +13912,12 @@
           "periodic",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification",
+          "citation:revise",
+          "safety:accepted_with_qualification",
+          "safety:blocked"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -14391,9 +14498,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -14892,12 +15001,14 @@
           "Qualification can be task/equipment specific and does not automatically equal local licensure or employer appointment.",
           "ETCP certification remains separate from employer authorization and jurisdictional requirements."
         ],
-        "last_evidence_review": "2026-08-31",
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [
           "fast_changing",
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -15505,12 +15616,14 @@
           "Actual access and work authority remain employer/site/task specific.",
           "Course completion does not create qualified-person status or testing authority."
         ],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [
           "periodic",
           "fast_changing"
         ],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -16147,7 +16260,11 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification",
+          "citation:revise",
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "critical",
@@ -16301,7 +16418,9 @@
         "freshness_state": [
           "periodic"
         ],
-        "review_states": []
+        "review_states": [
+          "citation:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "moderate",
@@ -16415,9 +16534,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -16528,9 +16649,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -16640,9 +16763,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -16748,9 +16873,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -16858,9 +16985,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -16971,9 +17100,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -17199,9 +17330,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -17313,9 +17446,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -17427,9 +17562,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -17540,9 +17677,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -17652,9 +17791,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -19511,9 +19652,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -19619,9 +19762,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -19727,9 +19872,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -19835,9 +19982,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -19943,9 +20092,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -20052,9 +20203,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -20198,7 +20351,7 @@
       },
       "client": {
         "navigation_parent": "find_work",
-        "return_route": "find-work.html",
+        "return_route": "learn.html",
         "related_nodes": [],
         "source_panel_enabled": true,
         "progress_semantics": "viewed != completed != assessed != observed_practice != employer_or_site_authorization"
@@ -20308,7 +20461,7 @@
       },
       "client": {
         "navigation_parent": "find_work",
-        "return_route": "find-work.html",
+        "return_route": "learn.html",
         "related_nodes": [],
         "source_panel_enabled": true,
         "progress_semantics": "viewed != completed != assessed != observed_practice != employer_or_site_authorization"
@@ -20418,7 +20571,7 @@
       },
       "client": {
         "navigation_parent": "find_work",
-        "return_route": "find-work.html",
+        "return_route": "learn.html",
         "related_nodes": [],
         "source_panel_enabled": true,
         "progress_semantics": "viewed != completed != assessed != observed_practice != employer_or_site_authorization"
@@ -20528,7 +20681,7 @@
       },
       "client": {
         "navigation_parent": "find_work",
-        "return_route": "find-work.html",
+        "return_route": "learn.html",
         "related_nodes": [],
         "source_panel_enabled": true,
         "progress_semantics": "viewed != completed != assessed != observed_practice != employer_or_site_authorization"
@@ -21166,9 +21319,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -21290,9 +21445,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -21414,9 +21571,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -21538,9 +21697,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -21662,9 +21823,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -21786,9 +21949,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -21910,9 +22075,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -22511,9 +22678,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -22633,9 +22802,11 @@
           "A0"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -22755,9 +22926,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
@@ -22877,9 +23050,11 @@
           "A1"
         ],
         "required_qualifiers": [],
-        "last_evidence_review": null,
+        "last_evidence_review": "2026-09-10",
         "freshness_state": [],
-        "review_states": []
+        "review_states": [
+          "safety:accepted_with_qualification"
+        ]
       },
       "boundary": {
         "safety_criticality": "high",
