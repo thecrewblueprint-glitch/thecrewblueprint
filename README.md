@@ -128,8 +128,13 @@ rollback:
 
 ```bash
 node scripts/apply-publication-locks.mjs
-node scripts/validate-publication-locks.mjs
+node scripts/validate-publication-locks.mjs --rollback
 ```
+
+Without `--rollback`, `validate-publication-locks.mjs` reports that the
+site-wide lock is superseded and checks the ten course pages that are still
+withheld. `scripts/check-html-links.mjs` checks every internal link and anchor
+in the current pages; add `--frozen` to list old links inside frozen builds.
 
 `_config.yml` retains the prior publication exclusions for research,
 curriculum data modules, build scripts, and archived snapshots. Rebuild work

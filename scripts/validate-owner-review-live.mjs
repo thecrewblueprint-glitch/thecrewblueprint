@@ -19,24 +19,36 @@ const foundationFiles = topLevelCourseFiles
 const reviewFiles = topLevelCourseFiles.filter((name) => !foundationFiles.includes(name));
 
 check(foundationFiles.length === 11, `expected 11 Fundamentals routes, found ${foundationFiles.length}`);
-check(reviewFiles.length === 59, `expected 59 owner-review routes, found ${reviewFiles.length}`);
 
+// Rule in force: every post-Fundamentals page is either a marked, badged, noindex owner-review copy
+// (CHANGELOG.md, 2026-08-30 "Public Owner-Audit Review"; restated in CLAUDE.md) or one of the lock pages that
+// scripts/validate-publication-locks.mjs owns (withheld 2026-09-06, commit 14db468).
+// Retired: the original run also required 59 long pages and 36 structured players with nothing locked. That
+// described the 2026-08-30 restore; later recorded work withheld ten courses and replaced or added shorter ones.
+const fieldExpansion = await readFile(path.join(rootDir, 'js', 'field-expansion-courses.js'), 'utf8');
+const locked = [];
+const reviewed = [];
 let structuredCourses = 0;
 for (const filename of reviewFiles) {
   const html = await readFile(path.join(coursesDir, filename), 'utf8');
-  check(html.length > 10000, `${filename}: restored course content is unexpectedly thin`);
+  if (html.includes('data-course-lock="owner-audit"')) { locked.push(filename); continue; }
+  // The expansion-course template is not one of the restored routes: it draws 98 catalog courses and shows each one's own maturity label.
+  if (filename === 'ecosystem-course.html') continue;
+  reviewed.push(filename);
   check(html.includes('data-publication-state="owner-review-live"'), `${filename}: missing owner-review state marker`);
-  check(html.includes('class="owner-review-badge"'), `${filename}: missing visible owner-review badge`);
-  check(html.includes('<meta name="robots" content="noindex,follow" />'), `${filename}: owner-review page must remain noindex`);
-  check(!html.includes('data-course-lock="owner-audit"'), `${filename}: lock page remains in place`);
+  check(/>\s*Owner Review\s*(?:·|&middot;)/.test(html), `${filename}: no visible owner-review label`);
+  check(/<meta name="robots" content="noindex,\s*follow"\s*\/?>/.test(html), `${filename}: owner-review page must remain noindex`);
   check(!html.includes('This course is not open yet.'), `${filename}: lock message remains in place`);
   if (html.includes('id="courseData"')) {
     structuredCourses += 1;
     check(html.includes('../css/tiered-course.css'), `${filename}: missing shared course-player CSS`);
     check(html.includes('../js/tiered-course.js'), `${filename}: missing shared course-player runtime`);
+    if (/id="courseData">\s*<\/script>/.test(html)) {
+      // These pages carry no inline lessons; the loader fills them from the shared Field Skills data.
+      check(html.includes('../js/field-expansion-loader.js') && fieldExpansion.includes(filename.replace('.html', '')), `${filename}: no inline lessons and no Field Skills record`);
+    }
   }
 }
-check(structuredCourses === 36, `expected 36 structured tiered courses, found ${structuredCourses}`);
 
 const catalog = await readFile(path.join(rootDir, 'courses.html'), 'utf8');
 check(catalog.includes('data-publication-policy="owner-review-live"'), 'courses.html: missing public owner-review notice');
@@ -60,6 +72,6 @@ if (errors.length) {
 } else {
   console.log('Owner-review live validation passed.');
   console.log(`- ${foundationFiles.length} Fundamentals routes live`);
-  console.log(`- ${reviewFiles.length} post-Fundamentals routes live for owner audit`);
-  console.log(`- ${structuredCourses} structured tiered course builds present`);
+  console.log(`- ${reviewed.length} post-Fundamentals routes live for owner audit, ${locked.length} withheld behind lock pages`);
+  console.log(`- ${structuredCourses} structured course-player pages present`);
 }
