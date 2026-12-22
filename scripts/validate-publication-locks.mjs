@@ -37,6 +37,16 @@ const lockedCourseFiles = rollback ? postFundamentals : WITHHELD;
 check(openCourseFiles.length === 11, `expected Stagehand Fundamentals plus 10 open modules, found ${openCourseFiles.length}`);
 for (const filename of WITHHELD) check(postFundamentals.includes(filename), `${filename}: withheld course has no lock page`);
 if (!rollback) {
+  // A learner should see that a course is closed before opening it.
+  for (const page of ['courses.html', 'experienced.html']) {
+    const html = await readFile(path.join(rootDir, page), 'utf8');
+    for (const [, filename, label] of html.matchAll(/<a [^>]*href="courses\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      check(WITHHELD.includes(filename) === /not open yet/i.test(label), `${page}: ${filename} is ${WITHHELD.includes(filename) ? 'withheld but not labelled "Not open yet"' : 'open but labelled "Not open yet"'}`);
+    }
+  }
+  const curriculumMap = await readFile(path.join(rootDir, 'curriculum-map.html'), 'utf8');
+  const labelled = [...(curriculumMap.match(/const NOT_OPEN=\[([^\]]*)\]/)?.[1] || '').matchAll(/'([^']+)'/g)].map((match) => `${match[1]}.html`);
+  check(labelled.sort().join() === [...WITHHELD].sort().join(), 'curriculum-map.html: NOT_OPEN does not match the withheld courses');
   for (const filename of postFundamentals) {
     const html = await readFile(path.join(coursesDir, filename), 'utf8');
     check(WITHHELD.includes(filename) || !html.includes('data-course-lock="owner-audit"'), `${filename}: locked, but no recorded decision withholds it`);
