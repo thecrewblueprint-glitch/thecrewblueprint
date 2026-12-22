@@ -12,6 +12,8 @@ View the live site here (GitHub Pages):
 
 ## Current Public State
 
+> **As of 2026-12-22:** this section, and the "holding page" wording below, are out of date. GitHub Pages, built from `main`, now serves a `noindex` "Research Rebuild" homepage that links to Start Here, Courses, Advanced and Sources. `thecrewblueprint.com` redirects to a WordPress maintenance page.
+
 `main` currently serves a neutral rebuild-in-progress page. Neither the prior
 V2 product nor the clean-sheet prototype is the chosen architecture. Both are
 preserved as exact archival branches and are reference material only:
