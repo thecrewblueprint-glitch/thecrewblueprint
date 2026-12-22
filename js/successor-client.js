@@ -31,7 +31,11 @@
     cross_lane_networked_systems:'Cross-Lane Networked Systems',
     common_foundation:'Shared Foundation',
     context_labs:'Context Labs',
-    career_business_rights:'Career / Business / Rights'
+    career_business_rights:'Career / Business / Rights',
+    worker_business_rights:'Worker Rights / Business',
+    career_resources:'Finding Work / Credentials',
+    career_map:'Career Map',
+    production_coordination:'Production Coordination'
   };
 
   const escapeLabel=value=>String(value||'').replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
@@ -77,6 +81,13 @@
     return {label:'Locked',kind:'is-review'};
   };
 
+  const plain=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+
+  const hasObjective=course=>{
+    const objective=course.learning?.objective;
+    return Boolean(objective)&&plain(objective)!==plain(course.identity?.title)&&!/dedicated Crew Blueprint learner route/i.test(objective);
+  };
+
   const courseLink=course=>{
     const state=availabilityState(course);
     const route=course.identity?.route_id;
@@ -84,21 +95,24 @@
       const a=document.createElement('a');
       a.className='btn graph-card-action';
       a.href=route;
-      a.textContent='Open learning item';
+      const surface=course.placement?.learner_surface;
+      const kind=course.access?.delivery_state==='public_reference'?'guide':surface==='field'?'skill':surface==='contexts'?'lab':'course';
+      a.textContent=`Open ${kind}`;
+      a.setAttribute('aria-label',`Open ${kind}: ${course.identity?.title||route}`);
       return a;
     }
     const span=document.createElement('span');
     span.className='graph-card-note';
     const delivery=course.access?.delivery_state;
     span.textContent=delivery==='future_paid_locked'
-      ? 'Advanced learning is in development and is not delivered by this public route.'
+      ? 'Advanced learning is in development and is not available here.'
       : delivery==='specialist_review_locked'
-        ? 'Specialist material remains under review and is not released as ordinary learner content.'
+        ? 'Specialist material. Still under review and not released.'
         : delivery==='split_required_locked'
-          ? 'This identity must be separated into free and advanced scope before learner delivery.'
+          ? 'Being split into free and advanced parts before release.'
           : state.label==='In review'
-            ? 'Mapped and retained, but not released as a current learner route.'
-            : 'Canonical identity retained; presentation route is not currently available.';
+            ? 'In review. Not released yet.'
+            : 'Planned. No page yet.';
     return span;
   };
 
@@ -120,7 +134,8 @@
     article.appendChild(h);
 
     const objective=course.learning?.objective;
-    if(objective){
+    // Some records hold only the title or a note about the map here. Neither tells the learner anything.
+    if(hasObjective(course)){
       const p=document.createElement('p');
       p.textContent=objective;
       article.appendChild(p);
@@ -130,13 +145,9 @@
     meta.className='graph-meta';
     const responsibility=course.access?.responsibility_state;
     if(responsibility)meta.appendChild(badge(escapeLabel(responsibility),'is-neutral'));
-    const tier=course.placement?.presentation_tier;
-    if(tier)meta.appendChild(badge(tier,'is-neutral'));
-    const role=course.placement?.node_role;
-    if(role)meta.appendChild(badge(escapeLabel(role),'is-neutral'));
     const safety=course.boundary?.safety_criticality;
     if(safety&&safety!=='unknown')meta.appendChild(badge(`${escapeLabel(safety)} safety sensitivity`,'is-neutral'));
-    article.appendChild(meta);
+    if(meta.childElementCount)article.appendChild(meta);
 
     article.appendChild(courseLink(course));
     return article;
@@ -157,14 +168,15 @@
     const grid=document.createElement('div');
     grid.className='graph-stat-grid';
     [
-      [courses.length,'Canonical identities','Preserved in the accepted graph; this is not a command to publish 143 standalone courses.'],
-      [lanes.length,'Mapped lanes','Initial, future, specialist, and career-oriented lane identities represented in the graph.'],
-      [field.length,'Field Skills','First-class practical skill library, kept separate from the main course catalog.'],
-      [contexts.length,'Context nodes','Situation/context learning that can overlay multiple department lanes.'],
-      [available.length,'Available free/reference routes','Current learner routes allowed by the responsibility/access contract and backed by a materialized page.'],
-      [free.length,'Free learning identities','High-confidence ORIENT/SUPPORT identities classified for free delivery.'],
-      [advanced.length,'Advanced identities','OPERATE/DEEPEN identities retained as future Advanced scope, not public course delivery.'],
-      [review.length,'Split / specialist review','Identities that stay locked until their free and advanced boundaries are resolved.']
+      [available.length,'Open now','Free courses, skills, labs and reference guides you can start today.'],
+      [free.length,'Free courses and skills','Orientation and support-level learning at no cost.'],
+      [references.length,'Reference guides','Career, credential and worker-rights background.'],
+      [field.length,'Field Skills','Practical support skills, kept in their own library.'],
+      [contexts.length,'Context Labs','Situations that cut across departments.'],
+      [lanes.length,'Work areas mapped','Departments and career directions, including ones still being built.'],
+      [advanced.length,'Advanced topics','In development. Not open yet.'],
+      [review.length,'Topics in review','Held back until their free and advanced parts are settled.'],
+      [courses.length,'Topics in the full map','Everything planned so far. Not every topic becomes its own course.']
     ].forEach(([value,label,help])=>{
       const card=document.createElement('article');
       card.className='graph-stat';
@@ -177,7 +189,7 @@
   };
 
   const laneRank=lane=>{
-    const order=['stagehand_generalist','lighting','audio','video','staging_scenic','rigging','shop_warehouse_logistics','backline','wardrobe','stage_management','production_management','production_power','automation','special_effects'];
+    const order=['common_foundation','stagehand_generalist','lighting','audio','video','video_led','staging_scenic','staging_structures','rigging','shop_warehouse_logistics','logistics_shop','backline','backline_props_wardrobe','wardrobe','production_power','power_electrical','automation','special_effects','cross_lane_networked_systems','stage_management','production_management','production_coordination','outdoor_site_context','accessibility_public_interface','context_labs','career_map','career_resources','worker_business_rights'];
     const idx=order.indexOf(lane);
     return idx<0?999:idx;
   };
@@ -202,20 +214,17 @@
       const card=document.createElement('article');card.className='graph-lane';
       const entries=items.filter(c=>String(c.placement?.node_role||'').includes('lane_entry'));
       const learnerVisible=items.filter(c=>['free_public','public_reference'].includes(c.access?.delivery_state));
-      const initial=items.some(c=>c.placement?.lane_status==='initial');
-      const future=!initial&&learnerVisible.every(c=>availabilityState(c).kind!=='is-live');
       const liveCount=learnerVisible.filter(c=>availabilityState(c).kind==='is-live').length;
       const advancedCount=items.filter(c=>c.access?.delivery_state==='future_paid_locked').length;
 
       const top=document.createElement('div');top.className='graph-card-top';
-      top.appendChild(badge(initial?'Initial lane':future?'Future lane':'Mapped lane',initial?'is-live':future?'is-future':'is-neutral'));
-      top.appendChild(badge(`${items.length} identities`,'is-neutral'));
+      top.appendChild(badge(liveCount?`${liveCount} open now`:'Coming later',liveCount?'is-live':'is-future'));
+      if(advancedCount)top.appendChild(badge(`${advancedCount} advanced in development`,'is-neutral'));
       card.appendChild(top);
       const h=document.createElement('h3');h.textContent=laneLabel(lane);card.appendChild(h);
       const p=document.createElement('p');
       const primaryVisible=entries.find(c=>['free_public','public_reference'].includes(c.access?.delivery_state))||learnerVisible[0];
-      p.textContent=primaryVisible?.learning?.objective||`${liveCount} free/reference route${liveCount===1?'':'s'} currently available in this lane.`;
-      if(advancedCount)p.textContent+=` ${advancedCount} Advanced item${advancedCount===1?' is':'s are'} retained in development.`;
+      p.textContent=(primaryVisible&&hasObjective(primaryVisible)&&primaryVisible.learning.objective)||`${liveCount} item${liveCount===1?'':'s'} open in this area.`;
       card.appendChild(p);
 
       const sample=document.createElement('div');sample.className='graph-lane-sample';
@@ -224,28 +233,66 @@
         const be=String(b.placement?.node_role||'').includes('lane_entry')?-1:0;
         return ae-be||byTitle(a,b);
       }).slice(0,5).forEach(c=>{
-        const item=document.createElement('div');
-        item.appendChild(badge(availabilityState(c).label,availabilityState(c).kind));
-        const span=document.createElement('span');span.textContent=c.identity?.title||c.identity?.canonical_course_id;item.appendChild(span);
+        const state=availabilityState(c);
+        const live=state.kind==='is-live'&&c.identity?.route_id;
+        const item=document.createElement(live?'a':'div');
+        if(live)item.href=c.identity.route_id;
+        const span=document.createElement('span');span.textContent=c.identity?.title||c.identity?.canonical_course_id;
+        item.append(span,badge(state.label,state.kind));
         sample.appendChild(item);
       });
       card.appendChild(sample);
 
-      if(primaryVisible)card.appendChild(courseLink(primaryVisible));
+      if(learnerVisible.length>5){
+        const more=document.createElement('a');more.className='graph-source-link';
+        more.href=`learn.html?area=${encodeURIComponent(lane)}#library`;
+        more.textContent=`See all ${learnerVisible.length} in ${laneLabel(lane)}`;
+        card.appendChild(more);
+      }
       grid.appendChild(card);
     });
     node.appendChild(grid);
   };
 
+  const courseGrid=(courses,options)=>{
+    const grid=document.createElement('div');grid.className='graph-course-grid';
+    courses.slice().sort(byTitle).forEach(course=>grid.appendChild(courseCard(course,options)));
+    return grid;
+  };
+
+  // Every word typed must appear somewhere in the title, objective or work area.
+  const searchBar=(label,total,noun,onChange)=>{
+    const bar=document.createElement('div');bar.className='graph-library-controls';
+    const input=document.createElement('input');input.type='search';input.placeholder=label;input.setAttribute('aria-label',label);
+    const count=document.createElement('span');count.className='graph-source-count';count.setAttribute('role','status');
+    const run=()=>{
+      const words=plain(input.value).split(' ').filter(Boolean);
+      const shown=onChange(course=>{
+        const hay=plain([course.identity?.title,course.learning?.objective,...(course.placement?.career_lane_ids||[]).map(laneLabel)].join(' '));
+        return words.every(word=>hay.includes(word));
+      },words.length>0);
+      count.textContent=words.length?`${shown} of ${total} ${noun}`:`${total} ${noun}`;
+    };
+    input.addEventListener('input',run);
+    bar.append(input,count);
+    return {bar,run};
+  };
+
+  const noMatch=node=>setStatus(node,'Nothing matches that search. Try a shorter word, such as "cable" or "audio".');
+
   const renderCourseCollection=(node,courses,emptyMessage,options={})=>{
     node.replaceChildren();
     if(!courses.length){setStatus(node,emptyMessage);return;}
-    const grid=document.createElement('div');grid.className='graph-course-grid';
-    courses.slice().sort(byTitle).forEach(course=>grid.appendChild(courseCard(course,options)));
-    node.appendChild(grid);
+    const results=document.createElement('div');
+    const {bar,run}=searchBar(options.searchLabel,courses.length,options.noun,matches=>{
+      const found=courses.filter(matches);
+      if(found.length)results.replaceChildren(courseGrid(found,options));else noMatch(results);
+      return found.length;
+    });
+    node.append(bar,results);run();
   };
 
-  const renderGroupedLibrary=(node,courses,emptyMessage)=>{
+  const renderGroupedLibrary=(node,courses,emptyMessage,options)=>{
     node.replaceChildren();
     if(!courses.length){setStatus(node,emptyMessage);return;}
     const laneMap=new Map();
@@ -254,49 +301,58 @@
       if(!laneMap.has(lane))laneMap.set(lane,[]);
       laneMap.get(lane).push(course);
     });
-    const wrapper=document.createElement('div');
-    wrapper.className='stack';
-    [...laneMap.entries()]
-      .sort((a,b)=>laneRank(a[0])-laneRank(b[0])||laneLabel(a[0]).localeCompare(laneLabel(b[0])))
-      .forEach(([lane,items])=>{
-        const section=document.createElement('section');
-        section.className='graph-lane';
-        const top=document.createElement('div');top.className='graph-card-top';
-        top.appendChild(badge(laneLabel(lane),'is-neutral'));
-        top.appendChild(badge(`${items.length} item${items.length===1?'':'s'}`,'is-neutral'));
-        section.appendChild(top);
-        const h=document.createElement('h3');h.textContent=laneLabel(lane);section.appendChild(h);
-        const grid=document.createElement('div');grid.className='graph-course-grid';
-        items.slice().sort(byTitle).forEach(course=>grid.appendChild(courseCard(course,{showLane:false})));
-        section.appendChild(grid);
-        wrapper.appendChild(section);
+    const lanes=[...laneMap.entries()].sort((a,b)=>laneRank(a[0])-laneRank(b[0])||laneLabel(a[0]).localeCompare(laneLabel(b[0])));
+    // departments.html links here with ?area=<lane> to open one group.
+    const asked=new URLSearchParams(window.location.search).get('area');
+    const wrapper=document.createElement('div');wrapper.className='graph-library';
+    const {bar,run}=searchBar(options.searchLabel,courses.length,options.noun,(matches,searching)=>{
+      let shown=0;
+      wrapper.replaceChildren();
+      lanes.forEach(([lane,items])=>{
+        const found=items.filter(matches);
+        if(!found.length)return;
+        shown+=found.length;
+        const group=document.createElement('details');group.className='graph-group';
+        group.open=searching||lane===asked;
+        const summary=document.createElement('summary');
+        const name=document.createElement('span');name.textContent=laneLabel(lane);
+        summary.append(name,badge(`${found.length} item${found.length===1?'':'s'}`,'is-neutral'));
+        group.append(summary,courseGrid(found,{showLane:false}));
+        wrapper.appendChild(group);
       });
-    node.appendChild(wrapper);
+      if(!shown)noMatch(wrapper);
+      return shown;
+    });
+    node.append(bar,wrapper);run();
+    if(asked&&laneMap.has(asked))wrapper.querySelector('details[open]')?.scrollIntoView({block:'start'});
   };
 
   const renderFreeLibrary=(node,data)=>renderGroupedLibrary(
     node,
     (data.courses||[]).filter(c=>c.access?.delivery_state==='free_public'),
-    'No free learning identities are present in the generated projection.'
+    'No free courses are listed right now.',
+    {searchLabel:'Search free courses and skills',noun:'free items'}
   );
 
   const renderReferenceLibrary=(node,data)=>renderGroupedLibrary(
     node,
     (data.courses||[]).filter(c=>c.access?.delivery_state==='public_reference'),
-    'No public reference identities are present in the generated projection.'
+    'No reference guides are listed right now.',
+    {searchLabel:'Search reference guides',noun:'guides'}
   );
 
   const renderField=(node,data)=>renderCourseCollection(
     node,
     (data.courses||[]).filter(c=>c.placement?.learner_surface==='field'&&['free_public','public_reference'].includes(c.access?.delivery_state)),
-    'No Field Skills are present in the generated projection.'
+    'No Field Skills are listed right now.',
+    {searchLabel:'Search Field Skills',noun:'skills'}
   );
 
   const renderContexts=(node,data)=>renderCourseCollection(
     node,
     (data.courses||[]).filter(c=>c.placement?.learner_surface==='contexts'&&['free_public','public_reference'].includes(c.access?.delivery_state)),
-    'No Context Lab nodes are present in the generated projection.',
-    {showLane:true}
+    'No Context Labs are listed right now.',
+    {showLane:true,searchLabel:'Search Context Labs',noun:'labs'}
   );
 
   const renderAdvanced=(node)=>{
@@ -307,17 +363,22 @@
     setStatus(node,'Production Atlas is not available as a learner tool in the current release.');
   };
 
+  const noMatchSources=node=>setStatus(node,'No source matches that search and type.');
+
   const renderSources=(node,data)=>{
     const sources=(data.sources||[]).slice().sort((a,b)=>(a.source_owner||'').localeCompare(b.source_owner||'')||(a.title||'').localeCompare(b.title||''));
     node.replaceChildren();
     const controls=document.createElement('div');controls.className='graph-source-controls';
-    const search=document.createElement('input');search.type='search';search.placeholder='Search source owner, title, type, or jurisdiction';search.setAttribute('aria-label','Search generated source registry');
+    const search=document.createElement('input');search.type='search';search.placeholder='Search sources';search.setAttribute('aria-label','Search sources by owner, title, type or jurisdiction');
     const typeSelect=document.createElement('select');typeSelect.setAttribute('aria-label','Filter sources by evidence type');
     const allOption=document.createElement('option');allOption.value='';allOption.textContent='All evidence types';typeSelect.appendChild(allOption);
     unique(sources.map(s=>s.evidence_type)).sort().forEach(type=>{const o=document.createElement('option');o.value=type;o.textContent=escapeLabel(type);typeSelect.appendChild(o);});
-    const count=document.createElement('span');count.className='graph-source-count';
+    const count=document.createElement('span');count.className='graph-source-count';count.setAttribute('role','status');
     controls.append(search,typeSelect,count);node.appendChild(controls);
     const grid=document.createElement('div');grid.className='graph-source-grid';node.appendChild(grid);
+    // The full list is over 40 phone screens tall, so it opens a page at a time.
+    const PAGE=24;let limit=PAGE;
+    const more=document.createElement('button');more.type='button';more.className='btn graph-more';node.appendChild(more);
 
     const draw=()=>{
       const q=search.value.trim().toLowerCase();const type=typeSelect.value;
@@ -327,7 +388,10 @@
       });
       count.textContent=`${filtered.length} of ${sources.length} public source records`;
       grid.replaceChildren();
-      filtered.forEach(source=>{
+      if(!filtered.length)noMatchSources(grid);
+      more.hidden=filtered.length<=limit;
+      more.textContent=`Show ${Math.min(PAGE,filtered.length-limit)} more`;
+      filtered.slice(0,limit).forEach(source=>{
         const card=document.createElement('article');card.className='graph-source-card';
         const top=document.createElement('div');top.className='graph-card-top';
         if(source.authority_level)top.appendChild(badge(escapeLabel(source.authority_level),'is-neutral'));
@@ -340,11 +404,18 @@
         if(source.evidence_type)meta.appendChild(badge(escapeLabel(source.evidence_type),'is-neutral'));
         if(source.access_date)meta.appendChild(badge(`Accessed ${source.access_date}`,'is-neutral'));
         card.appendChild(meta);
-        if(source.url){const a=document.createElement('a');a.className='graph-source-link';a.href=source.url;a.target='_blank';a.rel='noopener';a.textContent='Open source ↗';card.appendChild(a);}
+        if(source.url){const a=document.createElement('a');a.className='graph-source-link';a.href=source.url;a.target='_blank';a.rel='noopener';a.textContent='Open source ↗';a.setAttribute('aria-label',`Open source: ${source.title||source.source_id} (new tab)`);card.appendChild(a);}
         grid.appendChild(card);
       });
     };
-    search.addEventListener('input',draw);typeSelect.addEventListener('change',draw);draw();
+    const restart=()=>{limit=PAGE;draw();};
+    search.addEventListener('input',restart);typeSelect.addEventListener('change',restart);
+    more.addEventListener('click',()=>{
+      const next=limit;limit+=PAGE;draw();
+      // Put keyboard focus on the first newly shown source, not on a button that moved.
+      const first=grid.children[next];if(first){first.tabIndex=-1;first.focus({preventScroll:true});}
+    });
+    draw();
   };
 
   const renderIntegrity=(node,data)=>{
@@ -353,8 +424,8 @@
     const items=[
       ['Stagehand is not a universal prerequisite',data.invariants?.stagehand_not_universal_prerequisite===true],
       ['Course completion is not work authorization',data.invariants?.course_completion_not_authorization===true],
-      ['Production Atlas owns volatile work data',data.invariants?.production_atlas_owns_volatile_work_data===true],
-      ['Canonical identities are retained',data.invariants?.canonical_ids_retained===true]
+      ['Current job and pay information stays out of the lessons',data.invariants?.production_atlas_owns_volatile_work_data===true],
+      ['Topics are kept on the map, even before they open',data.invariants?.canonical_ids_retained===true]
     ];
     items.forEach(([label,ok])=>{const row=document.createElement('div');row.appendChild(badge(ok?'Protected':'Check required',ok?'is-live':'is-review'));const span=document.createElement('span');span.textContent=label;row.appendChild(span);list.appendChild(row);});
     node.appendChild(list);
@@ -375,20 +446,32 @@
 
   const targets=[...document.querySelectorAll('[data-successor-overview],[data-successor-lanes],[data-successor-free-library],[data-successor-reference-library],[data-successor-field-skills],[data-successor-contexts],[data-successor-advanced],[data-successor-atlas-links],[data-successor-sources],[data-successor-integrity]')];
   if(!targets.length)return;
-  targets.forEach(node=>setStatus(node,'Loading canonical learning graph…'));
+  const showUnavailable=node=>{
+    setStatus(node,'This list did not load. Check your connection and try again. The foundation courses still open from the Courses page.',true);
+    const actions=document.createElement('div');actions.className='graph-status-actions';
+    const retry=document.createElement('button');retry.type='button';retry.className='btn primary';retry.textContent='Try again';
+    retry.addEventListener('click',load);
+    const courses=document.createElement('a');courses.className='btn';courses.href='courses-v4/crew-ready.html';courses.textContent='Open Crew Ready';
+    actions.append(retry,courses);
+    node.firstElementChild.appendChild(actions);
+  };
 
-  fetch(projectionUrl,{cache:'no-store'})
-    .then(response=>{if(!response.ok)throw new Error(`Projection request failed (${response.status})`);return response.json();})
-    .then(data=>{
-      targets.forEach(node=>{
-        const key=Object.keys(renderers).find(name=>node.hasAttribute(`data-${name}`));
-        if(key)renderers[key](node,data);
+  function load(){
+    targets.forEach(node=>setStatus(node,'Loading…'));
+    fetch(projectionUrl,{cache:'no-store'})
+      .then(response=>{if(!response.ok)throw new Error(`Projection request failed (${response.status})`);return response.json();})
+      .then(data=>{
+        targets.forEach(node=>{
+          const key=Object.keys(renderers).find(name=>node.hasAttribute(`data-${name}`));
+          if(key)renderers[key](node,data);
+        });
+        document.documentElement.dataset.successorProjection='loaded';
+      })
+      .catch(error=>{
+        console.error('Crew Blueprint successor projection:',error);
+        targets.forEach(showUnavailable);
+        document.documentElement.dataset.successorProjection='unavailable';
       });
-      document.documentElement.dataset.successorProjection='loaded';
-    })
-    .catch(error=>{
-      console.error('Crew Blueprint successor projection:',error);
-      targets.forEach(node=>setStatus(node,'The generated learning graph is unavailable in this build. Existing course routes remain usable.',true));
-      document.documentElement.dataset.successorProjection='unavailable';
-    });
+  }
+  load();
 })();
