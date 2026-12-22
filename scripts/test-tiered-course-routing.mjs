@@ -7,7 +7,7 @@ const runtime = await readFile(new URL('../js/tiered-course.js', import.meta.url
 const page = await readFile(new URL('../courses/pathway-lighting-02-production-flow.html', import.meta.url), 'utf8');
 const courseData = page.match(/<script type="application\/json" id="courseData">([\s\S]*?)<\/script>/)[1];
 
-const makeElement = () => ({ style: {}, children: [], textContent: '', innerHTML: '', addEventListener() {}, appendChild(child) { this.children.push(child); } });
+const makeElement = () => ({ setAttribute() {}, style: {}, children: [], textContent: '', innerHTML: '', addEventListener() {}, appendChild(child) { this.children.push(child); } });
 const elements = { courseData: { textContent: courseData } };
 const listeners = {};
 const window = {
@@ -24,4 +24,7 @@ assert.match(shown(), /^Lesson 2 of /, 'a lesson link opened directly should sho
 window.location.hash = '#lesson-1.4';
 listeners.hashchange?.();
 assert.match(shown(), /^Lesson 4 of /, 'a lesson link followed on the same page should show that lesson');
+window.location.hash = '#main';
+listeners.hashchange?.();
+assert.match(shown(), /^Lesson 4 of /, 'a fragment that is not a lesson must not reset the course');
 console.log('Tiered-course routing test passed.');

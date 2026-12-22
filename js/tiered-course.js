@@ -115,6 +115,7 @@
         button.type = 'button';
         button.className = `lesson-link${lesson.id === currentId ? ' active' : ''}`;
         button.textContent = lesson.name;
+        if (lesson.id === currentId) button.setAttribute('aria-current', 'step');
         button.addEventListener('click', () => render(lesson.id));
         sub.appendChild(button);
         const option = document.createElement('option');
@@ -137,6 +138,7 @@
         button.type = 'button';
         button.className = `lesson-link${id === currentId ? ' active' : ''}`;
         button.textContent = label;
+        if (id === currentId) button.setAttribute('aria-current', 'step');
         button.addEventListener('click', () => render(id));
         assessmentSub.appendChild(button);
         const option = document.createElement('option');
@@ -223,6 +225,7 @@
   document.title = `${course.title} | The Crew Blueprint`;
   document.getElementById('topTitle').textContent = `${course.tier} · ${course.title}`;
 
+  mobileSelect.setAttribute('aria-label', 'Choose a lesson');
   mobileSelect.addEventListener('change', (event) => render(event.target.value));
   lessonContent.addEventListener('click', (event) => {
     const button = event.target.closest('.opt');
@@ -250,7 +253,10 @@
   });
 
   // A lesson link followed on the same page only changes the hash; show that lesson.
-  window.addEventListener('hashchange', () => render(getCurrentId(), false));
+  // Any other fragment (a skip link, for example) must not send the learner back to lesson one.
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.startsWith('#lesson-')) render(getCurrentId(), false);
+  });
 
   render(getCurrentId(), false);
 }());
